@@ -15,6 +15,7 @@
     ['Replace in active file','Search',()=>window.toggleFind&&window.toggleFind(true)],
     ['Toggle Explorer','View',()=>window.toggleExplorer&&window.toggleExplorer()],
     ['Toggle Preview','View',()=>document.getElementById('previewBtn')?.click()],
+    ['Close all editors','View',()=>window.closeAllEditors&&window.closeAllEditors()],
     ['Open Settings','Preferences',()=>document.querySelector('button[title="Settings"]')?.click()],
     ['Keyboard shortcuts','Help',()=>document.getElementById('help')?.classList.add('open')],
     ['Sync DevPad Projects folder','File',()=>window.syncDevPadProjects&&window.syncDevPadProjects()],

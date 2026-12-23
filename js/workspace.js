@@ -56,17 +56,73 @@ function saveWS() {
     const s = q('saveState'); if (s) s.textContent = 'Saved ✓';
   } catch (e) { toast('Save failed: storage full'); }
 }
+
+/* ---------- Migrazione stato vuoto v2 (una volta sola) ----------
+   Se la sessione salvata contiene solo file di esempio/default mai modificati
+   (Welcome, esempi JES, sito index/style/script), chiudi tutte le tab e mostra
+   lo stato vuoto. Se c'e anche un solo file creato/modificato dall'utente o
+   una cartella sua, la sessione non si tocca. I file restano in Explorer. */
+const EMPTY_START_FLAG = 'devpad.emptyStart.v2';
+function defaultExampleContents() {
+  const map = new Map();
+  const add = (name, content) => { if (!map.has(name)) map.set(name, new Set()); map.get(name).add(String(content)); };
+  if (typeof EXAMPLES !== 'undefined') EXAMPLES.forEach(f => add(f.name, f.content));
+  if (typeof SITE_FILES !== 'undefined') SITE_FILES.forEach(f => add(f.name, f.content));
+  add('Welcome.md', `# Welcome to DevPad 👋
+
+DevPad is a free, open-source, VS Code-style editor built for iPad and every kind of tablet. It also works on desktop and the web; phone support is improving.
+
+## Start here
+- Tap **New file** on the empty screen, or press Ctrl/Cmd+K for the Command Palette
+- Open **Explorer** (top icon in the left bar) to see projects, files and EXAMPLES
+- Open **Preview** (split-screen icon in the left bar) to see your website or JES image on the right
+- Run Python and JES image examples from EXAMPLES
+- Build websites with HTML, CSS and JavaScript
+- Projects save automatically in DevPad Projects
+
+## Shortcuts
+- Ctrl/Cmd+S — Save
+- Ctrl/Cmd+F — Find
+- Ctrl/Cmd+B — Explorer
+- Ctrl/Cmd+K — Command Palette and global search
+`);
+  return map;
+}
+function isUnmodifiedDefaultFile(f, defaults) {
+  const path = cleanPath(f.path || f.name || '');
+  return defaults.has(path) && defaults.get(path).has(String(f.content ?? ''));
+}
+function migrateEmptyStartOnce(projects) {
+  try {
+    if (localStorage.getItem(EMPTY_START_FLAG)) return false;
+    localStorage.setItem(EMPTY_START_FLAG, '1');
+    const defaults = defaultExampleContents();
+    const allFiles = projects.flatMap(pr => Array.isArray(pr.files) ? pr.files : []);
+    const hasUserWork = allFiles.some(f => !isUnmodifiedDefaultFile(f, defaults)) ||
+      projects.some(pr => Array.isArray(pr.folders) && pr.folders.length);
+    if (hasUserWork || !allFiles.length) return false;
+    let changed = false;
+    projects.forEach(pr => {
+      if ((Array.isArray(pr.open) && pr.open.length) || pr.activeFileId) changed = true;
+      pr.open = []; pr.activeFileId = null;
+    });
+    return changed;
+  } catch (e) { return false; }
+}
+
 function loadWS() {
   try {
     const d = JSON.parse(localStorage.getItem(WS_KEY) || 'null');
     if (d && Array.isArray(d.projects) && d.projects.length) {
       ws = { activeProjectId: d.activeProjectId, projects: d.projects.map((p, i) => normProject(p, 'Project ' + (i + 1))) };
       if (!ws.projects.some(p => p.id === ws.activeProjectId)) ws.activeProjectId = ws.projects[0].id;
+      migrateEmptyStartOnce(ws.projects);
       return;
     }
   } catch (e) {}
   const first = normProject({ name: 'My project', files: files.map(f => ({ id: f.id, path: f.name, content: f.content })), activeFileId: activeId });
   ws = { activeProjectId: first.id, projects: [first] };
+  migrateEmptyStartOnce(ws.projects);
 }
 function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const safeName = s => String(s || 'devpad').replace(/[^a-z0-9à-ÿ _-]+/gi, '').trim().replace(/\s+/g, '-') || 'devpad';
@@ -127,7 +183,8 @@ renderChrome = function () {
   const tabs = q('tabs');
   if (tabs) tabs.innerHTML = p.open.map(id => fileById(id)).filter(Boolean).map(f =>
     '<span class="ws-tab' + (f.id === p.activeFileId ? ' active' : '') + '" data-tab="' + f.id + '" title="' + escapeHtml(f.path) + '"><span class="fileIco ico-' + (base(f.path).split('.').pop()||'').toLowerCase() + '">' + ((base(f.path).split('.').pop()||'').toLowerCase()==='md'?'◆':(base(f.path).split('.').pop()||'').toLowerCase()==='py'?'Py':(base(f.path).split('.').pop()||'').toLowerCase()==='html'?'&lt;&gt;':(base(f.path).split('.').pop()||'').toLowerCase()==='css'?'#':(base(f.path).split('.').pop()||'').toLowerCase()==='js'?'JS':'▤') + '</span>' + escapeHtml(base(f.path)) + (dirOf(f.path) ? ' <small>' + escapeHtml(dirOf(f.path)) + '</small>' : '') + '<span class="x" data-close="' + f.id + '" title="Close tab (file remains)">×</span></span>').join('') +
-    '<button class="secondary small" data-newtab="1" title="New file">＋</button>';
+    '<button class="secondary small" data-newtab="1" title="New file">＋</button>' +
+    (p.open.length ? '<button class="secondary small closeAllTabs" data-closeall="1" title="Close all editors">Close all</button>' : '');
   const list = q('openFiles'); if (list) { list.className = 'ws-tree'; list.innerHTML = treeHTML(); }
   const empty = q('empty');
   if (empty && !fileById(p.activeFileId)) { empty.style.display = 'flex'; }
@@ -146,6 +203,15 @@ closeFile = function (id) {
     if (p.activeFileId) { origSwitch(p.activeFileId); } else { editor.value = ''; if (typeof updateHighlight === 'function') updateHighlight(); }
   }
   renderChrome(); saveWS();
+};
+
+window.closeAllEditors = function () {
+  const p = proj();
+  if (!p.open.length && !p.activeFileId) return;
+  syncFromEditor();
+  p.open = []; p.activeFileId = null; activeId = null; editor.value = '';
+  if (typeof updateHighlight === 'function') updateHighlight();
+  renderChrome(); saveWS(); log('All editors closed.');
 };
 autosave = function () { saveWS(); };
 function activateProject(id) {
@@ -457,6 +523,7 @@ document.addEventListener('click', e => {
   if (close) { e.stopPropagation(); closeFile(close.dataset.close); return; }
   const tab = e.target.closest('[data-tab]');
   if (tab) { switchTo(tab.dataset.tab); return; }
+  if (e.target.closest('[data-closeall]')) { window.closeAllEditors(); return; }
   if (e.target.closest('[data-newtab]')) { newFile(); return; }
   const fileEl = e.target.closest('[data-file]');
   if (fileEl) { switchTo(fileEl.dataset.file); if (window.innerWidth < 760 && q('sidebar')) q('sidebar').classList.remove('open'); return; }
