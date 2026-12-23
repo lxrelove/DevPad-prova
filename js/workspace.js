@@ -171,12 +171,14 @@ addFile = function (name, content, switchIt) {
   return f;
 };
 newFile = async function () {
-  const start = currentFolder ? currentFolder + '/nuovo.txt' : 'nuovo.txt';
-  const name = await showDialog({ title: 'New file', label: 'Percorso (usa / per le cartelle)', value: start, hint: 'Esempi: index.html, css/style.css, esercizi/main.py', okText: 'Crea' });
+  let n = 1, suggested = 'untitled.py';
+  while (fileByPath((currentFolder ? currentFolder + '/' : '') + suggested)) { n++; suggested = 'untitled-' + n + '.py'; }
+  const start = currentFolder ? currentFolder + '/' + suggested : suggested;
+  const name = await showDialog({ title: 'New file', label: 'Path (use / for folders)', value: start, hint: 'Examples: index.html, css/style.css, exercises/main.py', okText: 'Create' });
   if (!name) return;
   const path = cleanPath(name);
-  if (!path || !base(path).includes('.')) { toast('Nome non valido: aggiungi un’estensione, es. .html .css .js .py'); return; }
-  if (fileByPath(path)) { toast('Esiste già: ' + path); switchTo(fileByPath(path).id); return; }
+  if (!path || !base(path).includes('.')) { toast('Invalid name: add an extension, e.g. .html .css .js .py'); return; }
+  if (fileByPath(path)) { toast('Already exists: ' + path); switchTo(fileByPath(path).id); return; }
   addFile(path, starterFor ? starterFor(path) : '');
 };
 async function newFolder() {

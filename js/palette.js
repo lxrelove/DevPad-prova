@@ -13,7 +13,7 @@
     ['Export ZIP','File',()=>window.exportZip&&window.exportZip()],
     ['Find in active file','Search',()=>window.toggleFind&&window.toggleFind(false)],
     ['Replace in active file','Search',()=>window.toggleFind&&window.toggleFind(true)],
-    ['Toggle Explorer','View',()=>document.body.classList.toggle(window.innerWidth<=980?'showSide':'hideSide')],
+    ['Toggle Explorer','View',()=>window.toggleExplorer&&window.toggleExplorer()],
     ['Toggle Preview','View',()=>document.getElementById('previewBtn')?.click()],
     ['Open Settings','Preferences',()=>document.querySelector('button[title="Settings"]')?.click()],
     ['Keyboard shortcuts','Help',()=>document.getElementById('help')?.classList.add('open')],

@@ -2,6 +2,8 @@
 const $=id=>document.getElementById(id);
 const editor=$('editor'),output=$('output'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const EXAMPLES=[
+{name:'Welcome.md',content:'# Welcome to DevPad 👋\n\nDevPad is a free, open-source, VS Code-style editor built for iPad and every kind of tablet.\n\n## Start here\n- Tap **New file** on the empty screen, or press Ctrl/Cmd+K for the Command Palette\n- Open **Explorer** (top icon in the left bar) for projects, files and EXAMPLES\n- Open **Preview** (split-screen icon in the left bar) to see your website or JES image on the right\n- Run Python and JES image examples from EXAMPLES\n- Build websites with HTML, CSS and JavaScript\n'},
+{name:'main.py',content:'# JES starter: pick a photo, change it, show the result\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, 255 - getRed(pixel))\n\nshow(pic)\nprint("Done")\n'},
 {name:'black_and_white.py',content:'# JES example: black and white\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    media = (getRed(pixel) + getGreen(pixel) + getBlue(pixel)) // 3\n    setRed(pixel, media)\n    setGreen(pixel, media)\n    setBlue(pixel, media)\n\nshow(pic)\nprint("Done: black and white image")\n'},
 {name:'negative.py',content:'# JES example: photo negative\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, 255 - getRed(pixel))\n    setGreen(pixel, 255 - getGreen(pixel))\n    setBlue(pixel, 255 - getBlue(pixel))\n\nshow(pic)\nprint("Done: negative image")\n'},
 {name:'red_only.py',content:'# JES example: keep only the red channel\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setGreen(pixel, 0)\n    setBlue(pixel, 0)\n\nshow(pic)\nprint("Done: red channel only")\n'},

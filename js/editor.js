@@ -41,23 +41,21 @@
     setTimeout(draw, 300);
   }
   document.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); document.body.classList.toggle(window.innerWidth<=980?'showSide':'hideSide'); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); if(window.toggleExplorer)window.toggleExplorer(); else document.body.classList.toggle(window.innerWidth<=980?'showSide':'hideSide'); }
     if ((e.metaKey || e.ctrlKey) && e.key === '\\') { e.preventDefault(); document.querySelector('.preview')?.classList.toggle('expanded'); }
   });
 })();
 
 (() => {
-  const toggleSidebar=()=>document.body.classList.toggle(window.innerWidth<=980?'showSide':'hideSide');
+  const toggleSidebar=()=>{if(window.toggleExplorer)window.toggleExplorer();else document.body.classList.toggle(window.innerWidth<=980?'showSide':'hideSide');};
   const menu=document.getElementById('menuBtn'); if(menu) menu.onclick=toggleSidebar;
   const bind=(id,fn)=>{const el=document.getElementById(id); if(el) el.onclick=fn;};
   bind('activityExplorer',toggleSidebar);
   bind('activitySearch',()=>document.getElementById('findBtn')?.click());
   bind('activityRun',()=>document.getElementById('runBtn')?.click());
-  bind('activityPreview',()=>document.body.classList.toggle('hidePreview'));
+  bind('activityPreview',()=>{if(window.togglePreview)window.togglePreview();else document.body.classList.toggle('hidePreview');});
   bind('activityHelp',()=>document.getElementById('helpBtn')?.click());
 })();
-
-document.body.classList.add('hidePreview','hideSide');
 
 (() => {
   const input=document.getElementById('terminalInput'), out=document.getElementById('output');
