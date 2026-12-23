@@ -1,0 +1,18 @@
+{
+  "name": "DevPad",
+  "short_name": "DevPad",
+  "description": "VS Code-style editor for iPad",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09060f",
+  "theme_color": "#09060f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

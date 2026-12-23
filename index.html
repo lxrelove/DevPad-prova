@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="description" content="DevPad is a VS Code-style editor for iPad. Multiple tabs for Python/JES image exercises and HTML/CSS/JavaScript websites with a simulated localhost live preview, syntax highlighting, snippets, and .py, .html, .css, .js and .devpad saving in the browser.">
+<title>DevPad — VS Code-style editor for iPad</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/prova-video.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#09060f">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DevPad">
+</head>
+<body>
+<header>
+<span class="traffic"><i class="r"></i><i class="y"></i><i class="g"></i></span>
+<span class="winTab"><img src="icon.svg" alt="" class="brandLogo"><b>DevPad</b><span class="winX">×</span></span><span class="winPlus">＋</span>
+<button class="secondary small" id="menuBtn" title="Toggle Explorer">☰</button>
+<span class="navArrows"><button type="button" id="navBack" title="Back">‹</button><button type="button" id="navFwd" title="Forward">›</button><button type="button" id="navReload" title="Reload preview">⟳</button></span>
+<span id="versionBadge">v1.2.1 beta</span><span class="sub">alpha v1.0 · Python/JES and HTML/CSS/JS websites for iPad</span>
+<button id="titleSearch" type="button" title="Command Palette (Ctrl/Cmd+K)">Command Palette</button>
+<span class="headIcons"><button type="button" id="headShare" title="Save project">⇪</button><button type="button" id="headSplit" title="Toggle Preview">▦</button></span>
+<button class="secondary" id="newBtn">＋ New</button>
+<button class="secondary" id="openBtn">Open…</button>
+<button class="secondary" id="savePyBtn" title="Ctrl/Cmd+S">Save .py</button>
+<button class="secondary" id="saveProjectBtn" title="Ctrl/Cmd+Shift+S">Save project</button>
+<button class="secondary" id="findBtn" title="Ctrl/Cmd+F">Find</button>
+<button class="secondary" id="helpBtn" title="Keyboard shortcuts">⌨</button>
+<button id="runBtn" title="Ctrl/Cmd+Invio">▶ Run</button>
+</header>
+<div id="workbench"><nav id="activityBar" aria-label="Activity bar"><button id="activityExplorer" class="active" title="Explorer"><svg viewBox="0 0 24 24"><path d="M8 3h7l4 4v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M15 3v4h4"/><path d="M4 6v13a1 1 0 0 0 1 1h2"/></svg></button><button id="activitySource" title="Source Control"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="8" r="2.6"/><path d="M6 8.6v6.8M18 10.6c0 4-6 3.4-9.5 5"/></svg></button><button id="activityRun" title="Run and Debug"><svg viewBox="0 0 24 24"><path d="M6 4l11 8-11 8z"/><path d="M17.5 15.5l3 3M20.5 15.5l-3 3"/></svg></button><button id="activityExtensions" title="Extensions"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M17 13v8M13 17h8"/></svg></button><button id="activityPreview" title="Testing / Preview"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg></button><span style="flex:1"></span><button id="activityHelp" title="Accounts / Shortcuts"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M5.5 19.5c1.6-2.6 4-4 6.5-4s4.9 1.4 6.5 4"/></svg></button><button id="activitySettings" title="Manage / Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button></nav><main>
+<aside id="sidebar">
+<div id="openFiles"></div>
+<details class="exp-section" id="examplesSection"><summary>EXAMPLES</summary>
+<button class="file" id="siteBtn"><span>🌐</span><span class="nm">Open HTML/CSS/JS website</span></button>
+<div id="examples"></div>
+<button class="secondary small" id="resetBtn">Reset examples</button>
+</details>
+<details class="exp-section"><summary>OUTLINE</summary><p class="hint exp-note">Symbols in the active file appear here.</p></details>
+<details class="exp-section"><summary>TIMELINE</summary><p class="hint exp-note">Local draft saved in this browser.</p></details>
+<button class="secondary" id="newBtn2" style="display:none">＋ New .py file</button>
+</aside>
+<section>
+<div id="tabs" role="tablist"></div>
+<div id="fileBar">
+<button class="secondary small" id="renameBtn">Rename</button>
+<button class="secondary small" id="duplicateBtn">Duplicate</button>
+<button class="secondary small" id="closeBtn">Close tab</button>
+<span class="sp"></span>
+<span class="hint" id="fileHint"></span>
+</div>
+<div id="findBar">
+<input type="text" id="findInput" placeholder="Search in file…" aria-label="Find">
+<input type="text" id="replaceInput" placeholder="Replace with…" aria-label="Replace with">
+<button class="secondary small" id="findNextBtn">Find next</button>
+<button class="secondary small" id="replaceBtn">Replace</button>
+<button class="secondary small" id="replaceAllBtn">Replace all</button>
+<label class="hint"><input type="checkbox" id="caseCheck"> Match case</label>
+<span id="findCount"></span>
+<button class="secondary small" id="findCloseBtn">✕</button>
+</div>
+<div id="editorWrap">
+<div id="gutter"></div>
+<div id="editorBox"><pre id="highlight" aria-hidden="true"><code id="highlightCode"></code></pre><textarea id="editor" spellcheck="false" aria-label="Code editor"></textarea></div>
+<div id="empty"><div>No file open.</div><button id="emptyNewBtn">＋ New .py file</button></div>
+</div>
+<div id="panelTabs"><span>PROBLEMS</span><span>OUTPUT</span><span class="on">TERMINAL</span><span class="panelIcons"><button type="button" id="panelSplit" title="Split terminal">▦</button><button type="button" id="panelClear" title="Clear output">🗑</button><button type="button" id="panelClose" title="Close panel">×</button></span></div><div id="terminalBar"><button class="secondary small" id="terminalToggle">Terminal</button><input id="terminalInput" placeholder="help, ls, cd, cat file, run, clear" aria-label="Terminal command"></div><div id="output">Python ready. Edit and watch the live preview; press Run for Python/JES.</div>
+</section>
+<div class="preview" id="previewPanel">
+<div class="previewHead"><h3>PREVIEW</h3><div class="seg" role="group" aria-label="Preview type"><button id="modeSiteBtn" type="button">🌐 Website</button><button id="modeImageBtn" type="button">🖼 Image</button></div></div>
+<div id="sitePreview">
+<div class="addr"><span class="liveDot" id="liveDot"></span><span>http://localhost:5500/index.html</span><span id="liveState">· live</span></div>
+<div class="siteTools"><button class="secondary small" id="liveBtn" type="button">⏸ Pause</button><button class="secondary small" id="reloadSiteBtn" type="button">⟳ Reload</button><button class="secondary small" id="expandSiteBtn" type="button">⛶ Expand</button><button class="secondary small" id="downloadSiteBtn" type="button">⬇ Download site</button></div>
+<div class="siteTools"><div class="seg" role="group" aria-label="Preview width"><button type="button" class="widthBtn on" data-w="full">Full</button><button type="button" class="widthBtn" data-w="768">Tablet 768</button><button type="button" class="widthBtn" data-w="390">Phone 390</button></div></div>
+<div id="siteStage"><iframe id="siteFrame" title="Live website preview" sandbox="allow-scripts allow-modals"></iframe></div>
+<div id="siteConsoleWrap"><div id="siteConsoleHead"><span>WEBSITE CONSOLE</span><button class="secondary small" id="clearSiteConsoleBtn" type="button">Clear</button></div><div id="siteConsole"></div></div>
+<p class="hint">Localhost is simulated in the browser: HTML, CSS and JS from the three tabs are merged in the preview. “Download site” saves everything as one HTML file.</p>
+</div>
+<div id="imagePreview">
+<canvas id="canvas" width="640" height="420"></canvas>
+<div class="row">
+<label class="filebtn">Upload photo<input id="photo" type="file" accept="image/*"></label>
+<button class="secondary" id="downloadBtn">Download result</button>
+<button class="secondary" id="demoBtn">Demo photo</button>
+</div>
+<p class="hint">Ready JES functions: <code>pickAFile()</code>, <code>makePicture()</code>, <code>getPixels()</code>, <code>getPixel()</code>, <code>getWidth()</code>, <code>getHeight()</code>, <code>getRed()</code>, <code>getGreen()</code>, <code>getBlue()</code>, <code>setRed()</code>, <code>setGreen()</code>, <code>setBlue()</code>, <code>show()</code>.</p>
+<p class="hint">Run executes the active tab and always starts from the original photo, so you can retry without reloading it. Large photos are resized to stay fast on iPad.</p>
+</div>
+</main></div>
+<footer id="statusBar">
+<span class="statusRemote" title="DevPad">&gt;&lt;</span>
+<span class="statusItem" title="Errors">⊗ 0</span><span class="statusItem" title="Warnings">⚠ 0</span>
+<span id="saveState">✓ Saved</span>
+<span id="draftState" class="opt"></span>
+<span class="sp"></span>
+<span id="cursorPos">Ln 1, Col 1</span>
+<span class="opt">Spaces: 4</span><span class="opt">UTF-8</span><span id="langState">Python / JES</span>
+<span class="statusItem" title="Notifications">🔔</span>
+</footer>
+<div id="dialog" role="dialog" aria-modal="true"><div class="card"><h2 id="dialogTitle"></h2><p id="dialogMessage"></p><input type="text" id="dialogInput"><div class="row" style="justify-content:flex-end;margin:0"><button class="secondary" id="dialogCancel">Cancel</button><button id="dialogOk">OK</button></div></div></div><div id="help" role="dialog" aria-label="Keyboard shortcuts">
+<div class="card">
+<h2 style="margin-top:0">Shortcuts</h2>
+<table>
+<tr><td>Ctrl/Cmd + S</td><td>Save active file (.py, .html, .css o .js)</td></tr>
+<tr><td>Ctrl/Cmd + Shift + S</td><td>Save .devpad project</td></tr>
+<tr><td>Ctrl/Cmd + O</td><td>Open a file .py, .html, .css, .js or a .devpad project</td></tr>
+<tr><td>Alt + N</td><td>New file</td></tr>
+<tr><td>Alt + W</td><td>Close active tab (confirm if unsaved)</td></tr>
+<tr><td>Ctrl/Cmd + F</td><td>Find in file</td></tr>
+<tr><td>Ctrl/Cmd + H</td><td>Find and replace</td></tr>
+<tr><td>Ctrl/Cmd + Enter</td><td>Run Python/JES or reload website preview</td></tr>
+<tr><td>Tab / Shift+Tab</td><td>Indent / outdent</td></tr>
+<tr><td>! + Tab</td><td>base HTML page with linked style.css and script.js</td></tr>
+<tr><td>tag/snippet + Tab</td><td>expands HTML tags and CSS, JS and Python snippets</td></tr>
+<tr><td>Esc</td><td>Close find or this window</td></tr>
+</table>
+<p class="hint">On iPad, the browser may intercept some Ctrl/Cmd shortcuts: use the top buttons instead.</p>
+<button id="helpCloseBtn">Close</button>
+</div>
+</div>
+<input id="openFile" type="file" accept=".devpad,.py,.html,.css,.js,.txt,application/json,text/plain,text/html,text/css,text/javascript">
+<script src="js/welcome.js"></script>
+<script src="js/core.js"></script>
+<script src="js/workspace.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/python.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/palette.js"></script>
+<script src="js/projects-folder.js"></script>
+<script>
+document.getElementById("titleSearch")?.addEventListener("click",()=>window.openCommandPalette&&window.openCommandPalette());
+const showSide=()=>{document.body.classList.remove('hideSide');if(window.innerWidth<=980)document.body.classList.add('showSide');};
+document.getElementById("activitySource")?.addEventListener("click",()=>{showSide();document.getElementById('wsPanel')?.classList.toggle('drawerOpen');});
+document.getElementById("activityExtensions")?.addEventListener("click",()=>{showSide();const d=document.getElementById('examplesSection');if(d)d.open=true;d?.scrollIntoView({block:'nearest'});});
+document.getElementById("activitySettings")?.addEventListener("click",()=>document.querySelector('header button[title="Settings"]')?.click());
+document.getElementById("headSplit")?.addEventListener("click",()=>document.getElementById('activityPreview')?.click());
+document.getElementById("headShare")?.addEventListener("click",()=>document.getElementById('saveProjectBtn')?.click());
+document.getElementById("navReload")?.addEventListener("click",()=>document.getElementById('reloadSiteBtn')?.click());
+document.getElementById("navBack")?.addEventListener("click",()=>document.querySelector('.ws-tab.active')?.previousElementSibling?.click());
+document.getElementById("navFwd")?.addEventListener("click",()=>document.querySelector('.ws-tab.active')?.nextElementSibling?.click());
+document.getElementById("panelClear")?.addEventListener("click",()=>{const o=document.getElementById('output');if(o)o.textContent='';});
+document.getElementById("panelClose")?.addEventListener("click",()=>document.body.classList.toggle('hideTerminal'));
+document.getElementById("panelSplit")?.addEventListener("click",()=>document.body.classList.toggle('terminalOpen'));
+</script>
+</body>
+</html>
