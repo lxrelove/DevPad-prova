@@ -261,3 +261,21 @@ html[data-bg-theme="light"] .paletteItem.selected{background:#cce4f7;color:#1f1f
 html[data-bg-theme="light"] .paletteItem.selected small{color:#4a6b8a}
 .paletteHint{border-top:1px solid var(--border);padding:8px 14px;color:var(--muted);font-size:11.5px}
 .paletteEmpty{padding:14px;color:var(--muted);font-size:13px}
+
+/* ===== v4: stato vuoto, Explorer richiudibile, Preview trovabile ===== */
+body.hideSide aside{display:none!important}
+@media(max-width:980px){
+aside{display:none}
+body.showSide aside{display:flex!important}
+body.hideSide aside{display:none!important}}
+/* Stato vuoto iniziale: logo + DevPad + New file */
+#empty{gap:10px;background:var(--bg);color:var(--muted)}
+.emptyLogo{width:112px;height:112px;border-radius:26px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.emptyTitle{font-size:34px;font-weight:700;letter-spacing:.01em;color:var(--text);line-height:1.1}
+.emptyTag{margin:0;font-size:14px;color:var(--muted)}
+.emptyActions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+#emptyNewBtn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer}
+#emptyNewBtn:hover{background:var(--accent2)}
+.emptyActions .secondary{padding:11px 18px;font-size:14px;border-radius:8px}
+.emptyHint{max-width:440px;margin:6px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.previewHead #previewCloseBtn{order:3;margin-left:8px;padding:2px 9px;font-size:15px;line-height:1.2}
