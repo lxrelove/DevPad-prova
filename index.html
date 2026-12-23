@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/prova-video.css">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#09060f">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,7 +19,7 @@
 <body>
 <header>
 <span class="traffic"><i class="r"></i><i class="y"></i><i class="g"></i></span>
-<span class="winTab"><img src="icon.svg" alt="" class="brandLogo"><b>DevPad</b><span class="winX">×</span></span><span class="winPlus">＋</span>
+<span class="winTab"><img src="icon-192.png" alt="" class="brandLogo"><b>DevPad</b><span class="winX">×</span></span><span class="winPlus">＋</span>
 <button class="secondary small" id="menuBtn" title="Toggle Explorer">☰</button>
 <span class="navArrows"><button type="button" id="navBack" title="Back">‹</button><button type="button" id="navFwd" title="Forward">›</button><button type="button" id="navReload" title="Reload preview">⟳</button></span>
 <span id="versionBadge">v1.2.1 beta</span><span class="sub">alpha v1.0 · Python/JES and HTML/CSS/JS websites for iPad</span>
@@ -66,7 +67,7 @@
 <div id="editorWrap">
 <div id="gutter"></div>
 <div id="editorBox"><pre id="highlight" aria-hidden="true"><code id="highlightCode"></code></pre><textarea id="editor" spellcheck="false" aria-label="Code editor"></textarea></div>
-<div id="empty"><img src="icon.svg" alt="DevPad logo" class="emptyLogo"><div class="emptyTitle">DevPad</div><p class="emptyTag">VS Code-style editor for iPad and every tablet.</p><div class="emptyActions"><button id="emptyNewBtn">＋ New file</button><button class="secondary" id="emptyExamplesBtn" type="button">Open examples</button><button class="secondary" id="emptyPreviewBtn" type="button">Show preview</button></div><p class="emptyHint">No file open. Examples live in Explorer → EXAMPLES. The preview (website / JES image) opens on the right with the split-screen icon in the left bar.</p></div>
+<div id="empty"><img src="icon-512.png" alt="DevPad logo" class="emptyLogo"><div class="emptyTitle">DevPad</div><p class="emptyTag">VS Code-style editor for iPad and every tablet.</p><div class="emptyActions"><button id="emptyNewBtn">＋ New file</button><button class="secondary" id="emptyExamplesBtn" type="button">Open examples</button><button class="secondary" id="emptyPreviewBtn" type="button">Show preview</button></div><p class="emptyHint">No file open. Examples live in Explorer → EXAMPLES. The preview (website / JES image) opens on the right with the split-screen icon in the left bar.</p></div>
 </div>
 <div id="panelTabs"><span>PROBLEMS</span><span>OUTPUT</span><span class="on">TERMINAL</span><span class="panelIcons"><button type="button" id="panelSplit" title="Split terminal">▦</button><button type="button" id="panelClear" title="Clear output">🗑</button><button type="button" id="panelClose" title="Close panel">×</button></span></div><div id="terminalBar"><button class="secondary small" id="terminalToggle">Terminal</button><input id="terminalInput" placeholder="help, ls, cd, cat file, run, clear" aria-label="Terminal command"></div><div id="output">Python ready. Edit and watch the live preview; press Run for Python/JES.</div>
 </section>
