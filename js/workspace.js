@@ -31,22 +31,24 @@ function normProject(p, fallback) {
   const seen = new Set();
   for (const f of files) { let path = f.path, n = 2; while (seen.has(path.toLowerCase())) { const d = dirOf(f.path), b = base(f.path), i = b.lastIndexOf('.'); path = (d ? d + '/' : '') + (i > 0 ? b.slice(0, i) + '-' + n + b.slice(i) : b + '-' + n); n++; } f.path = f.name = path; seen.add(path.toLowerCase()); }
   const folders = [...new Set((Array.isArray(p.folders) ? p.folders : []).map(cleanPath).filter(Boolean))];
-  let open = (Array.isArray(p.open) ? p.open : files.map(f => f.id)).filter(id => files.some(f => f.id === id));
-  let activeFileId = files.some(f => f.id === p.activeFileId) ? p.activeFileId : (open[0] || null);
-  if (activeFileId && !open.includes(activeFileId)) open.push(activeFileId);
+  /* open=[] e uno stato valido (stato vuoto) e va rispettato: mai riaprire
+     file di default ne resuscitare activeFileId dentro open. Senza campo open
+     (formati vecchi/import) si parte chiusi, i file restano in Explorer. */
+  let open = (Array.isArray(p.open) ? p.open : []).filter(id => files.some(f => f.id === id));
+  let activeFileId = open.includes(p.activeFileId) ? p.activeFileId : (open[0] || null);
   return { id: p.id || uid(), name: String(p.name || fallback || 'Project'), files, folders, open, activeFileId };
 }
-function template(kind, name) {
-  if (kind === 'python') return normProject({ name, files: [
+function template(kind, name) { const done = pr => { if (pr.files.length) { pr.open = [pr.files[0].id]; pr.activeFileId = pr.files[0].id; } return pr; };
+  if (kind === 'python') return done(normProject({ name, files: [
     { path: 'main.py', content: "# " + name + "\nprint('Hello from DevPad!')\n" },
     { path: 'esercizi/immagini.py', content: "# Esercizi JES: apri un esempio dalla barra laterale.\n" }
-  ]});
+  ]}));
   if (kind === 'empty') return normProject({ name, files: [], open: [], activeFileId: null });
-  return normProject({ name, files: [
+  return done(normProject({ name, files: [
     { path: 'index.html', content: '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + name + '</title>\n<link rel="stylesheet" href="css/style.css">\n</head>\n<body>\n<h1>' + name + '</h1>\n<p>Edit index.html, css/style.css and js/app.js.</p>\n<button id="btn">Tap</button>\n<script src="js/app.js" defer><\/script>\n</body>\n</html>\n' },
     { path: 'css/style.css', content: 'body{font-family:system-ui,sans-serif;margin:40px;background:#0d1117;color:#e6edf3}button{padding:10px 16px;border-radius:10px;border:0;background:#238636;color:#fff}\n' },
     { path: 'js/app.js', content: "document.getElementById('btn').onclick = () => alert('It works!');\nconsole.log('Live site ready');\n" }
-  ]});
+  ]}));
 }
 function syncGlobal() { const p = proj(); p.files.forEach(f => f.name = f.path); files = p.files; activeId = p.activeFileId; }
 function saveWS() {
@@ -62,7 +64,7 @@ function saveWS() {
    (Welcome, esempi JES, sito index/style/script), chiudi tutte le tab e mostra
    lo stato vuoto. Se c'e anche un solo file creato/modificato dall'utente o
    una cartella sua, la sessione non si tocca. I file restano in Explorer. */
-const EMPTY_START_FLAG = 'devpad.emptyStart.v2';
+const EMPTY_START_FLAG = 'devpad.emptyStart.v3';
 function defaultExampleContents() {
   const map = new Map();
   const add = (name, content) => { if (!map.has(name)) map.set(name, new Set()); map.get(name).add(String(content)); };
@@ -98,7 +100,10 @@ function migrateEmptyStartOnce(projects) {
     localStorage.setItem(EMPTY_START_FLAG, '1');
     const defaults = defaultExampleContents();
     const allFiles = projects.flatMap(pr => Array.isArray(pr.files) ? pr.files : []);
-    const hasUserWork = allFiles.some(f => !isUnmodifiedDefaultFile(f, defaults)) ||
+    /* v3: anche se un esempio e stato toccato in prova, se tutti i file sono
+       nomi di esempio/default noti e non ci sono cartelle utente, e la vecchia
+       sessione esempi: chiudi le tab una volta (i file restano in Explorer). */
+    const hasUserWork = allFiles.some(f => !defaults.has(cleanPath(f.path || f.name || ''))) ||
       projects.some(pr => Array.isArray(pr.folders) && pr.folders.length);
     if (hasUserWork || !allFiles.length) return false;
     let changed = false;
@@ -120,7 +125,7 @@ function loadWS() {
       return;
     }
   } catch (e) {}
-  const first = normProject({ name: 'My project', files: files.map(f => ({ id: f.id, path: f.name, content: f.content })), activeFileId: activeId });
+  const first = normProject({ name: 'My project', files: files.map(f => ({ id: f.id, path: f.name, content: f.content })), open: [], activeFileId: null });
   ws = { activeProjectId: first.id, projects: [first] };
   migrateEmptyStartOnce(ws.projects);
 }
@@ -214,6 +219,8 @@ window.closeAllEditors = function () {
   renderChrome(); saveWS(); log('All editors closed.');
 };
 autosave = function () { saveWS(); };
+window.addEventListener('pagehide', () => { if (ws) saveWS(); });
+window.addEventListener('beforeunload', () => { if (ws) saveWS(); });
 function activateProject(id) {
   if (!ws.projects.some(p => p.id === id)) return;
   syncFromEditor(); ws.activeProjectId = id; siteEntry = '';
