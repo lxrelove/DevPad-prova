@@ -347,3 +347,35 @@ body.hidePreview main{grid-template-rows:minmax(0,1fr)!important}
 .emptyTitle{font-size:24px}
 .emptyHint{display:none}
 #empty{gap:7px;padding:10px 14px}}
+
+/* ===== v6: preview Website leggibile su iPad ===== */
+/* Il pannello e una colonna flex vera: niente altezze calcolate a mano
+   (height:calc(100% - 42px)) che tagliavano stage e console. */
+.preview{display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:10px 12px}
+.previewHead{flex:0 0 auto;gap:6px;margin-bottom:8px}
+.previewHead .seg button{padding:5px 9px;font-size:12.5px}
+#sitePreview{flex:1 0 auto;min-height:0;height:auto!important;gap:8px}
+#sitePreview .addr,#sitePreview .siteTools{flex:0 0 auto}
+.addr{font-size:12px;padding:6px 9px}
+.addr span:nth-child(2){flex:1 1 auto;min-width:0}
+#liveState{flex:0 0 auto}
+/* Pulsanti: vanno a capo e si dividono lo spazio, mai tagliati */
+.siteTools{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.siteTools>button{flex:1 1 30%;min-width:0;white-space:nowrap;padding:6px 6px;font-size:12.5px}
+.siteTools .seg{display:flex;flex:1 1 100%;min-width:0}
+.siteTools .seg button{flex:1 1 0;min-width:0;white-space:nowrap;padding:5px 4px;font-size:12.5px}
+/* Stage: prende tutto lo spazio rimasto, con un minimo leggibile;
+   se il pannello e basso scorre il pannello, non si taglia la card. */
+#siteStage{flex:1 1 240px;min-height:200px;overflow:auto}
+#siteFrame{width:100%;height:100%;min-height:0;border:0}
+/* Console interamente visibile e scorrevole (prima collassata a 24px) */
+#siteConsoleWrap{flex:0 0 auto}
+#siteConsole{height:84px;max-height:84px;overflow:auto}
+body.siteConsoleOpen #siteConsole{height:min(190px,30dvh);max-height:min(190px,30dvh)}
+#imagePreview{flex:1 0 auto;min-height:0}
+@media(max-height:720px){
+#siteStage{min-height:150px;flex-basis:180px}
+#siteConsole{height:60px;max-height:60px}
+body.siteConsoleOpen #siteConsole{height:min(150px,26dvh);max-height:min(150px,26dvh)}}
+/* Tab: pulsante Close all sempre raggiungibile */
+.closeAllTabs{flex:0 0 auto;white-space:nowrap}
